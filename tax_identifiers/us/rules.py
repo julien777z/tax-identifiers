@@ -28,7 +28,7 @@ class UsTaxRules(CountryTaxRules):
         return US_TAX_IDENTIFIER_TYPES
 
     def normalize(self, tax_id: str, tax_id_type: TaxIdentifierType) -> str:
-        """Return a comparison-ready US tax identifier, raising on malformed input."""
+        """Return the canonical form, nine digits for a US type, raising on malformed input."""
 
         us_tin = is_us_tax_identifier_type(tax_id_type)
         origin = TaxIdentifierOrigin.US_TIN if us_tin else TaxIdentifierOrigin.FOREIGN_TIN
@@ -38,7 +38,7 @@ class UsTaxRules(CountryTaxRules):
             raise ValueError("tax_id is required")
 
         if us_tin:
-            return ComparableUsTaxIdentifier(tax_id)
+            return ComparableUsTaxIdentifier(normalized)
 
         return normalized
 

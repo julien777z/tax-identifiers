@@ -80,17 +80,19 @@ class TestTaxIdentifierNormalization:
     def test_us_identifier_is_comparable(
         self,
     ) -> None:
-        """Test that a US identifier is stored as a formatting-insensitive value."""
+        """Test that a formatted US identifier is held as nine digits that still match its formatting."""
 
         raw_tax_id = generate_tax_id(TaxIdentifierType.SSN)
+        formatted_tax_id = format_us_ssn(raw_tax_id)
         identifier = TaxIdentifier(
             country=Country.US,
-            tax_id=format_us_ssn(raw_tax_id),
+            tax_id=formatted_tax_id,
             tax_id_type=TaxIdentifierType.SSN,
         )
 
         assert isinstance(identifier.tax_id, ComparableUsTaxIdentifier)
-        assert identifier.tax_id == raw_tax_id
+        assert str(identifier.tax_id) == raw_tax_id
+        assert identifier.tax_id == formatted_tax_id
 
     def test_foreign_identifier_is_uppercased(self) -> None:
         """Test that a foreign-typed identifier is normalized to uppercase."""

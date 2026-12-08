@@ -24,7 +24,7 @@ class TestTaxIdentifierMasking:
         raw_tax_id = generate_tax_id(TaxIdentifierType.SSN)
         payer = ssn_tax_payer_factory(tax_id=format_us_ssn(raw_tax_id))
 
-        assert payer.tax_id == raw_tax_id
+        assert str(payer.tax_id) == raw_tax_id
 
     def test_masks_all_but_last_four(self, ssn_tax_payer_factory: Callable[..., SsnTaxPayer]) -> None:
         """Test that masking hides every character except the last four."""

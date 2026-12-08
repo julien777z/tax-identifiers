@@ -72,13 +72,15 @@ class TestTaxIdField:
     """Test that the tax identifier field annotation normalizes and rejects input."""
 
     def test_normalizes_us_identifier(self, tax_id_alias_set_factory: Callable[..., TaxIdAliasSet]) -> None:
-        """Test that a US identifier is stored as a formatting-insensitive value."""
+        """Test that a formatted US identifier is held as nine digits that still match its formatting."""
 
         raw_tax_id = generate_tax_id(TaxIdentifierType.SSN)
-        aliases = tax_id_alias_set_factory(us=format_us_ssn(raw_tax_id))
+        formatted_tax_id = format_us_ssn(raw_tax_id)
+        aliases = tax_id_alias_set_factory(us=formatted_tax_id)
 
         assert isinstance(aliases.us, ComparableUsTaxIdentifier)
-        assert aliases.us == raw_tax_id
+        assert str(aliases.us) == raw_tax_id
+        assert aliases.us == formatted_tax_id
 
     def test_rejects_masked_value_by_default(
         self, tax_id_alias_set_factory: Callable[..., TaxIdAliasSet]
