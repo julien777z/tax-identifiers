@@ -25,10 +25,10 @@ class TestSSNValidationFromTaxIdentifier:
     ) -> None:
         """Test that an unallocated area resolves to a validation without a state."""
 
-        unknown_area = "543"
+        unknown_area = "987"
         assert unknown_area not in ssn_allocation
 
-        validation = SSNValidation.from_tax_identifier(f"{unknown_area}010001")
+        validation = SSNValidation.from_tax_identifier(f"{unknown_area}654321")
 
         assert validation is not None
         assert validation.issued_state is None
