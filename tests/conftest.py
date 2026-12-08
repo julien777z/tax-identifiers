@@ -46,7 +46,7 @@ def ssn_allocation(monkeypatch: pytest.MonkeyPatch) -> dict[str, SSNAllocationEn
     """Stub the SSN allocation dataset with known sample entries."""
 
     dataset: dict[str, SSNAllocationEntry] = {
-        "123": {"state": USState.MARYLAND.value, "groups": {"45": "1936-1950"}},
+        "212": {"state": USState.MARYLAND.value, "groups": {"01": "1936-1950"}},
         "100": {"state": USState.NEW_YORK.value, "groups": {"12": "1977-1978"}},
     }
     monkeypatch.setattr(us_metadata, "get_ssn_allocation_data", lambda: dataset)

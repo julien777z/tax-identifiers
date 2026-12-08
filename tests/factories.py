@@ -16,10 +16,6 @@ from tests.models import (
 )
 
 FOREIGN_TAX_ID_PREFIX = "GB"
-PLACEHOLDER_SSN_AREA = "123"
-PLACEHOLDER_SSN_GROUP = "45"
-PLACEHOLDER_EIN_PREFIX = "1234567"
-PLACEHOLDER_ITIN_PREFIX = "98765432"
 
 
 def generate_tax_id(
@@ -29,28 +25,22 @@ def generate_tax_id(
     group: str | None = None,
     serial: str | None = None,
 ) -> str:
-    """Generate a placeholder tax identifier of the requested type that no real person holds."""
+    """Generate a structurally valid tax identifier for the requested type."""
 
     if tax_id_type == TaxIdentifierType.FOREIGN_TIN:
-        return f"{FOREIGN_TAX_ID_PREFIX}SAMPLE{ModelFactory.__random__.randint(1, 9999):04d}"
+        return f"{FOREIGN_TAX_ID_PREFIX}{ModelFactory.__random__.randint(0, 99_999_999):08d}"
 
-    if tax_id_type == TaxIdentifierType.EIN:
-        return f"{PLACEHOLDER_EIN_PREFIX}{ModelFactory.__random__.randint(0, 99):02d}"
-
-    if tax_id_type == TaxIdentifierType.ITIN:
-        return f"{PLACEHOLDER_ITIN_PREFIX}{ModelFactory.__random__.randint(0, 9)}"
-
-    resolved_area = area or PLACEHOLDER_SSN_AREA
-    resolved_group = group or PLACEHOLDER_SSN_GROUP
+    resolved_area = area or f"{ModelFactory.__random__.choice([*range(1, 666), *range(667, 900)]):03d}"
+    resolved_group = group or f"{ModelFactory.__random__.randint(1, 99):02d}"
     resolved_serial = serial or f"{ModelFactory.__random__.randint(1, 9999):04d}"
 
     return f"{resolved_area}{resolved_group}{resolved_serial}"
 
 
 def generate_full_name() -> str:
-    """Generate a placeholder full name."""
+    """Generate a person's full name."""
 
-    return f"Sample Taxpayer {ModelFactory.__random__.randint(1, 9999):04d}"
+    return ModelFactory.__faker__.name()
 
 
 def generate_masked_tax_id(*, plain: bool = False) -> str:
@@ -117,9 +107,9 @@ class UntaxedPartyFactory(ModelFactory[UntaxedParty]):
 
     @classmethod
     def name(cls) -> str:
-        """Generate a placeholder business name."""
+        """Generate a business name."""
 
-        return f"Example Company {cls.__random__.randint(1, 9999):04d}"
+        return cls.__faker__.company()
 
 
 class TaxIdAliasSetFactory(ModelFactory[TaxIdAliasSet]):
