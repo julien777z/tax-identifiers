@@ -131,7 +131,7 @@ record = TaxPayer(name="Jane Doe", tax_id="123-45-6789")
 record.tax_id == "123456789"   # normalized to nine digits on construction
 
 masked = record.to_masked()
-masked.tax_id                  # "*******6789"
+masked.tax_id                  # "*****6789"
 masked.to_unmask().tax_id      # "123456789", original recovered
 ```
 
