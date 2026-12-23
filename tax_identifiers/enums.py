@@ -16,9 +16,7 @@ class TaxIdentifierType(BaseEnum):
     SSN = "ssn"
     EIN = "ein"
     ITIN = "itin"
-    US_UNSPECIFIED = "us_unspecified"
     FOREIGN_TIN = "foreign_tin"
-    NONE = "none"
 
 
 class TaxIdentifierOrigin(BaseEnum):

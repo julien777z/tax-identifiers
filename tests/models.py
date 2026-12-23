@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, TypeAlias
 
 from tax_identifiers import (
     AllowMasked,
@@ -7,12 +7,17 @@ from tax_identifiers import (
     LenientSSNTaxIdField,
     SSNTaxIdField,
     TaxIdentifierPairMixin,
-    USTaxIdField,
-    UnknownTaxIdField,
+    TaxIdentifierType,
+    TaxIdFieldOptions,
+    TaxIdStr,
 )
 from tax_identifiers.base import BaseModel
 from tax_identifiers.us.enums import USState
 from tax_identifiers.us.fields import USStateField
+
+EinField: TypeAlias = Annotated[
+    TaxIdStr, TaxIdFieldOptions(country=Country.US, tax_id_type=TaxIdentifierType.EIN)
+]
 
 
 class SsnTaxPayer(TaxIdentifierPairMixin, BaseModel):
@@ -34,21 +39,19 @@ class UntaxedParty(TaxIdentifierPairMixin, BaseModel):
 
 
 class TaxIdAliasSet(BaseModel):
-    """Test model annotated with every shipped tax identifier alias."""
+    """Test model annotated with every shipped tax identifier alias and an EIN field built from options."""
 
     ssn: SSNTaxIdField
     lenient_ssn: LenientSSNTaxIdField
-    us: USTaxIdField
+    ein: EinField
     foreign: ForeignTaxIdField
-    unknown: UnknownTaxIdField
 
 
 class MaskedTaxIdAliasSet(BaseModel):
     """Test model annotated with every shipped alias accepting masked input."""
 
-    us: Annotated[USTaxIdField, AllowMasked]
+    ssn: Annotated[SSNTaxIdField, AllowMasked]
     foreign: Annotated[ForeignTaxIdField, AllowMasked]
-    unknown: Annotated[UnknownTaxIdField, AllowMasked]
 
 
 class StateRecord(BaseModel):

@@ -150,13 +150,11 @@ class TestIsUsTaxIdentifierType:
             (TaxIdentifierType.SSN, True),
             (TaxIdentifierType.EIN, True),
             (TaxIdentifierType.ITIN, True),
-            (TaxIdentifierType.US_UNSPECIFIED, True),
             (TaxIdentifierType.FOREIGN_TIN, False),
-            (TaxIdentifierType.NONE, False),
         ],
-        ids=["ssn", "ein", "itin", "us_unspecified", "foreign", "none"],
+        ids=["ssn", "ein", "itin", "foreign"],
     )
     def test_classifies_us_types(self, tax_id_type: TaxIdentifierType, expected: bool) -> None:
-        """Test that US identifier types are distinguished from foreign and none."""
+        """Test that US identifier types are distinguished from a foreign one."""
 
         assert is_us_tax_identifier_type(tax_id_type) is expected

@@ -25,9 +25,7 @@ COVERED_FIELD_TYPES: Final[frozenset[str]] = frozenset(
     {
         "SSNTaxIdField",
         "LenientSSNTaxIdField",
-        "USTaxIdField",
         "ForeignTaxIdField",
-        "UnknownTaxIdField",
         "TaxIdStr",
     }
 )
@@ -62,7 +60,7 @@ class TestStaticAnnotations:
         aliases = tax_id_alias_set_factory()
 
         assert_type(aliases.ssn, str)
-        assert_type(aliases.unknown, str)
+        assert_type(aliases.foreign, str)
         assert_type(UntaggedStringFields(required="x", tax_id="x").tax_id, str)
         assert_type(StateRecord(state=USState.CALIFORNIA).state, USState)
 
@@ -83,7 +81,7 @@ class TestStaticAnnotations:
 
         masked = generate_masked_tax_id()
 
-        assert masked_tax_id_alias_set_factory(us=masked).us == masked
+        assert masked_tax_id_alias_set_factory(ssn=masked).ssn == masked
 
     def test_every_shipped_field_type_is_covered(self) -> None:
         """Test that no exported field type is missing from this module."""

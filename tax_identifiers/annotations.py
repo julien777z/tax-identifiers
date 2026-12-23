@@ -44,8 +44,8 @@ class TaxIdFieldOptions:
     def __init__(
         self,
         *,
+        tax_id_type: TaxIdentifierType,
         country: Country = Country.UNKNOWN,
-        tax_id_type: TaxIdentifierType = TaxIdentifierType.NONE,
         assert_validity: bool = True,
     ):
         """Store tax ID field options for downstream validators."""

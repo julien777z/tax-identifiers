@@ -12,7 +12,6 @@ from tax_identifiers import (
     TaxIdStr,
     TaxIdentifierType,
     UnsupportedTaxIdTypeError,
-    USTaxIdField,
     format_us_ssn,
     is_masked_tax_id,
 )
@@ -76,11 +75,11 @@ class TestTaxIdField:
 
         raw_tax_id = generate_tax_id(TaxIdentifierType.SSN)
         formatted_tax_id = format_us_ssn(raw_tax_id)
-        aliases = tax_id_alias_set_factory(us=formatted_tax_id)
+        aliases = tax_id_alias_set_factory(ein=formatted_tax_id)
 
-        assert isinstance(aliases.us, ComparableUsTaxIdentifier)
-        assert str(aliases.us) == raw_tax_id
-        assert aliases.us == formatted_tax_id
+        assert isinstance(aliases.ein, ComparableUsTaxIdentifier)
+        assert str(aliases.ein) == raw_tax_id
+        assert aliases.ein == formatted_tax_id
 
     def test_rejects_masked_value_by_default(
         self, tax_id_alias_set_factory: Callable[..., TaxIdAliasSet]
@@ -88,18 +87,17 @@ class TestTaxIdField:
         """Test that a masked tax identifier is rejected unless masking is allowed."""
 
         with pytest.raises(ValidationError, match="Tax ID cannot contain mask characters"):
-            tax_id_alias_set_factory(us=generate_masked_tax_id())
+            tax_id_alias_set_factory(ein=generate_masked_tax_id())
 
     def test_rejects_non_string_value(self, tax_id_alias_set_factory: Callable[..., TaxIdAliasSet]) -> None:
         """Test that a non-string tax identifier is rejected without a type error."""
 
         with pytest.raises(ValidationError):
-            tax_id_alias_set_factory(us=int(generate_tax_id(TaxIdentifierType.SSN)))
+            tax_id_alias_set_factory(ein=int(generate_tax_id(TaxIdentifierType.SSN)))
 
     @pytest.mark.parametrize(
         "field_name",
-        ["ssn", "us", "foreign", "unknown"],
-        ids=["ssn", "us_unspecified", "foreign", "unknown"],
+        ["ssn", "lenient_ssn", "ein", "foreign"],
     )
     def test_every_alias_rejects_masked_input_without_the_marker(
         self,
@@ -120,10 +118,10 @@ class TestTaxIdField:
         """Test that a masked tax identifier passes through when masking is allowed."""
 
         masked = generate_masked_tax_id(plain=plain)
-        masked_aliases = masked_tax_id_alias_set_factory(us=masked)
+        masked_aliases = masked_tax_id_alias_set_factory(ssn=masked)
 
-        assert masked_aliases.us == masked
-        assert is_masked_tax_id(masked_aliases.us)
+        assert masked_aliases.ssn == masked
+        assert is_masked_tax_id(masked_aliases.ssn)
 
 
 class TestUnknownCountryTaxIdField:
@@ -138,7 +136,7 @@ class TestUnknownCountryTaxIdField:
 
         raw, normalized = normalizable_foreign_tax_id
 
-        assert tax_id_alias_set_factory(unknown=raw).unknown == normalized
+        assert tax_id_alias_set_factory(foreign=raw).foreign == normalized
 
 
 class TestInlineTaxIdFieldOptions:
@@ -151,10 +149,10 @@ class TestInlineTaxIdFieldOptions:
         inline_adapter: TypeAdapter[str] = TypeAdapter(
             Annotated[
                 TaxIdStr,
-                TaxIdFieldOptions(country=Country.US, tax_id_type=TaxIdentifierType.US_UNSPECIFIED),
+                TaxIdFieldOptions(country=Country.US, tax_id_type=TaxIdentifierType.SSN),
             ]
         )
-        aliased_adapter: TypeAdapter[str] = TypeAdapter(USTaxIdField)
+        aliased_adapter: TypeAdapter[str] = TypeAdapter(SSNTaxIdField)
 
         inline = inline_adapter.validate_python(formatted)
         aliased = aliased_adapter.validate_python(formatted)
@@ -183,12 +181,11 @@ class TestTaxIdFieldOptions:
     """Test that annotation metadata defaults to the country-agnostic contract."""
 
     def test_defaults_to_the_country_agnostic_contract(self) -> None:
-        """Test that options default to the unknown country and its country-agnostic type."""
+        """Test that options naming only a type default to the unknown country."""
 
-        options = TaxIdFieldOptions()
+        options = TaxIdFieldOptions(tax_id_type=TaxIdentifierType.FOREIGN_TIN)
 
         assert options.country is Country.UNKNOWN
-        assert options.tax_id_type is TaxIdentifierType.NONE
         assert options.assert_validity
 
 
@@ -198,12 +195,11 @@ class TestUnsupportedTaxIdTypeDeclaration:
     @pytest.mark.parametrize(
         ("country", "tax_id_type"),
         [
-            (Country.US, TaxIdentifierType.NONE),
             (Country.US, TaxIdentifierType.FOREIGN_TIN),
             (Country.UNKNOWN, TaxIdentifierType.SSN),
-            (Country.FR, TaxIdentifierType.US_UNSPECIFIED),
+            (Country.FR, TaxIdentifierType.EIN),
         ],
-        ids=["us_none", "us_foreign", "unknown_ssn", "named_us_unspecified"],
+        ids=["us_foreign", "unknown_ssn", "named_ein"],
     )
     def test_rejects_a_pair_the_country_does_not_handle(
         self, country: Country, tax_id_type: TaxIdentifierType
@@ -270,8 +266,7 @@ class TestPermissiveTaxIdFields:
 
     @pytest.mark.parametrize(
         "field_name",
-        ["us", "foreign", "unknown"],
-        ids=["us_unspecified", "foreign", "unknown"],
+        ["ein", "foreign"],
     )
     def test_accepts_values_the_ssn_field_rejects(
         self,

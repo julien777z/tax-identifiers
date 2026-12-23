@@ -8,7 +8,6 @@ US_TAX_IDENTIFIER_TYPES: Final[frozenset[TaxIdentifierType]] = frozenset(
         TaxIdentifierType.SSN,
         TaxIdentifierType.EIN,
         TaxIdentifierType.ITIN,
-        TaxIdentifierType.US_UNSPECIFIED,
     }
 )
 

@@ -6,9 +6,7 @@ from tax_identifiers.metadata import TaxIdentifierMetadata
 from tax_identifiers.normalization import collapse_whitespace
 from tax_identifiers.rules import CountryTaxRules
 
-GENERIC_SUPPORTED_TYPES: Final[frozenset[TaxIdentifierType]] = frozenset(
-    {TaxIdentifierType.FOREIGN_TIN, TaxIdentifierType.NONE}
-)
+GENERIC_SUPPORTED_TYPES: Final[frozenset[TaxIdentifierType]] = frozenset({TaxIdentifierType.FOREIGN_TIN})
 
 
 class GenericTaxRules(CountryTaxRules):

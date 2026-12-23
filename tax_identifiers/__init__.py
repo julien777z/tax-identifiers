@@ -16,8 +16,6 @@ from tax_identifiers.fields import (
     LenientSSNTaxIdField,
     SSNTaxIdField,
     TaxIdStr,
-    UnknownTaxIdField,
-    USTaxIdField,
 )
 from tax_identifiers.generic import GenericTaxRules
 from tax_identifiers.masking import MaskableTaxId, is_masked_tax_id, mask_tax_id
@@ -64,9 +62,7 @@ __all__ = [
     "TaxIdStr",
     "SSNTaxIdField",
     "LenientSSNTaxIdField",
-    "USTaxIdField",
     "ForeignTaxIdField",
-    "UnknownTaxIdField",
     "UsTaxRules",
     "SSNValidation",
     "US_TAX_IDENTIFIER_TYPES",
