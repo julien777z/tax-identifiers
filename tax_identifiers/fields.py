@@ -20,13 +20,6 @@ LenientSSNTaxIdField: TypeAlias = Annotated[
     TaxIdFieldOptions(country=Country.US, tax_id_type=TaxIdentifierType.SSN, assert_validity=False),
 ]
 
-USTaxIdField: TypeAlias = Annotated[
-    TaxIdStr,
-    TaxIdFieldOptions(country=Country.US, tax_id_type=TaxIdentifierType.US_UNSPECIFIED),
-]
-
 ForeignTaxIdField: TypeAlias = Annotated[
     TaxIdStr, TaxIdFieldOptions(tax_id_type=TaxIdentifierType.FOREIGN_TIN)
 ]
-
-UnknownTaxIdField: TypeAlias = Annotated[TaxIdStr, TaxIdFieldOptions()]

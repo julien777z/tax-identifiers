@@ -51,20 +51,11 @@ class TestUsTaxValidatorValidate:
         with pytest.raises(InvalidTaxIdError):
             us_validator.validate(tax_id, TaxIdentifierType.SSN)
 
-    @pytest.mark.parametrize(
-        "tax_id_type",
-        [TaxIdentifierType.FOREIGN_TIN, TaxIdentifierType.NONE],
-        ids=["foreign", "none"],
-    )
-    def test_rejects_unsupported_types(
-        self,
-        us_validator: TaxValidator,
-        tax_id_type: TaxIdentifierType,
-    ) -> None:
+    def test_rejects_foreign_type(self, us_validator: TaxValidator) -> None:
         """Test that a non-US identifier type is rejected."""
 
         with pytest.raises(UnsupportedTaxIdTypeError):
-            us_validator.validate(generate_tax_id(TaxIdentifierType.SSN), tax_id_type)
+            us_validator.validate(generate_tax_id(TaxIdentifierType.SSN), TaxIdentifierType.FOREIGN_TIN)
 
 
 class TestUsTaxRulesResolveMetadata:

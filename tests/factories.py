@@ -130,22 +130,16 @@ class TaxIdAliasSetFactory(ModelFactory[TaxIdAliasSet]):
         return generate_tax_id(TaxIdentifierType.SSN)
 
     @classmethod
-    def us(cls) -> str:
-        """Generate a US identifier of unspecified type."""
+    def ein(cls) -> str:
+        """Generate an EIN."""
 
-        return generate_tax_id(TaxIdentifierType.SSN)
+        return generate_tax_id(TaxIdentifierType.EIN)
 
     @classmethod
     def foreign(cls) -> str:
         """Generate a foreign TIN."""
 
         return generate_tax_id(TaxIdentifierType.FOREIGN_TIN)
-
-    @classmethod
-    def unknown(cls) -> str:
-        """Generate a country-agnostic identifier."""
-
-        return generate_tax_id(TaxIdentifierType.SSN)
 
 
 class MaskedTaxIdAliasSetFactory(ModelFactory[MaskedTaxIdAliasSet]):
@@ -154,19 +148,13 @@ class MaskedTaxIdAliasSetFactory(ModelFactory[MaskedTaxIdAliasSet]):
     __model__ = MaskedTaxIdAliasSet
 
     @classmethod
-    def us(cls) -> str:
-        """Generate a masked US identifier."""
+    def ssn(cls) -> str:
+        """Generate a masked SSN."""
 
         return generate_masked_tax_id()
 
     @classmethod
     def foreign(cls) -> str:
         """Generate a masked foreign TIN."""
-
-        return generate_masked_tax_id()
-
-    @classmethod
-    def unknown(cls) -> str:
-        """Generate a masked country-agnostic identifier."""
 
         return generate_masked_tax_id()

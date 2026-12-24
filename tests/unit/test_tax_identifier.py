@@ -41,8 +41,8 @@ class TestTaxIdentifierValid:
 
     @pytest.mark.parametrize(
         "tax_id_type",
-        [TaxIdentifierType.EIN, TaxIdentifierType.ITIN, TaxIdentifierType.US_UNSPECIFIED],
-        ids=["ein", "itin", "us_unspecified"],
+        [TaxIdentifierType.EIN, TaxIdentifierType.ITIN],
+        ids=["ein", "itin"],
     )
     def test_non_ssn_us_types_are_valid(
         self,

@@ -135,7 +135,7 @@ masked.tax_id                  # "*****6789"
 masked.to_unmask().tax_id      # "123456789", original recovered
 ```
 
-A field rejects a value its country's rules find structurally invalid, raising `InvalidTaxIdError`. Because that subclasses `ValueError`, pydantic reports it as a `ValidationError` like any other field failure. A country whose rules cannot decide validity rejects nothing, so today that means `SSNTaxIdField` rejects reserved SSN ranges and the other aliases accept whatever normalizes.
+A field rejects a value its country's rules find structurally invalid, raising `InvalidTaxIdError`. Because that subclasses `ValueError`, pydantic reports it as a `ValidationError` like any other field failure. A country whose rules cannot decide validity rejects nothing, so today that means `SSNTaxIdField` rejects reserved SSN ranges and `ForeignTaxIdField` accepts whatever normalizes.
 
 `LenientSSNTaxIdField` normalizes and carries the same SSN metadata but does not reject, for parsing payloads from a third party whose values you do not control. Any annotation can opt out the same way with `TaxIdFieldOptions(..., assert_validity=False)`.
 
@@ -145,9 +145,7 @@ The shipped aliases, each naming a country and an identifier type. Every one rej
 |-------|---------|------|
 | `SSNTaxIdField` | US | SSN |
 | `LenientSSNTaxIdField` | US | SSN |
-| `USTaxIdField` | US | unspecified |
 | `ForeignTaxIdField` | `UNKNOWN` | foreign TIN |
-| `UnknownTaxIdField` | `UNKNOWN` | none |
 
 A field that reads a value back from storage already masked, such as `"*****6789"`, adds `AllowMasked`:
 
@@ -156,11 +154,11 @@ from typing import Annotated
 
 from pydantic import BaseModel
 
-from tax_identifiers import AllowMasked, USTaxIdField
+from tax_identifiers import AllowMasked, SSNTaxIdField
 
 
 class StoredTaxPayer(BaseModel):
-    tax_id: Annotated[USTaxIdField, AllowMasked]
+    tax_id: Annotated[SSNTaxIdField, AllowMasked]
 ```
 
 `AllowMasked` composes with any alias or custom annotation, so masking stays one marker rather than a variant of every name. A masked value is returned untouched, skipping normalization and the validity check.
@@ -180,7 +178,7 @@ FrenchTinField = Annotated[
 ]
 ```
 
-`TaxIdFieldOptions` defaults to `Country.UNKNOWN` with `TaxIdentifierType.NONE`, a country-agnostic field that normalizes (uppercases) and accepts any non-empty value. Pass `country=Country.US` to apply a country's rules, along with a `tax_id_type` that country handles.
+Every field names its `tax_id_type`. `TaxIdFieldOptions` defaults to `Country.UNKNOWN`, whose country-agnostic rules normalize (uppercase) a foreign TIN and accept any non-empty value. Pass `country=Country.US` to apply a country's rules to a type that country handles.
 
 ## Local Development
 
