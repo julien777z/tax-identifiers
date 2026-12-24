@@ -152,6 +152,7 @@ class TestInlineTaxIdFieldOptions:
                 TaxIdFieldOptions(country=Country.US, tax_id_type=TaxIdentifierType.SSN),
             ]
         )
+
         aliased_adapter: TypeAdapter[str] = TypeAdapter(SSNTaxIdField)
 
         inline = inline_adapter.validate_python(formatted)
